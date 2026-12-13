@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ella & The Mystery of Safety Sam - Academy Stars 2 Unit 6 RPG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #0f172a;
+      font-family: 'Nunito', sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+    .rpg-panel {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 3px solid #f59e0b;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65), inset 0 0 0 2px rgba(251, 191, 36, 0.25);
+    }
+    .choice-btn {
+      transition: all 0.14s ease;
+    }
+    .choice-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background-color: #2563eb;
+      border-color: #93c5fd;
+    }
+    .choice-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(250, 204, 21, 0.5); }
+      50% { box-shadow: 0 0 24px rgba(250, 204, 21, 0.95); }
+    }
+    .badge-glow {
+      animation: pulseGlow 2s infinite;
+    }
+    /* Custom scrollbar for guide modal */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1e293b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #f59e0b;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="text-slate-100">
+
+  <!-- TOP HUD BAR -->
+  <header class="w-full bg-slate-900/95 border-b-2 border-amber-500/70 px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-20 shrink-0 shadow-lg">
+    <!-- Left: Protagonist & Badges -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 border-2 border-amber-300 flex items-center justify-center shadow-md shrink-0">
+        <!-- Mini Ella SVG Portrait with Red Bow -->
+        <svg viewBox="0 0 32 32" class="w-8 h-8">
+          <circle cx="16" cy="15" r="9" fill="#fde68a"/>
+          <path d="M7 14 C7 6, 25 6, 25 14 L26 22 L22 22 L22 14 L10 14 L10 22 L6 22 Z" fill="#78350f"/>
+          <!-- Red Bow -->
+          <polygon points="11,7 16,9 11,11" fill="#ef4444"/>
+          <polygon points="21,7 16,9 21,11" fill="#ef4444"/>
+          <circle cx="16" cy="9" r="1.6" fill="#fca5a5"/>
+          <circle cx="13" cy="15" r="1.4" fill="#1e293b"/>
+          <circle cx="19" cy="15" r="1.4" fill="#1e293b"/>
+          <path d="M13.5 18.5 Q16 21 18.5 18.5" stroke="#be123c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M9 24 L23 24 L25 31 L7 31 Z" fill="#ec4899"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-display font-bold text-amber-300 text-sm sm:text-base tracking-wide">ELLA</span>
+          <span class="text-xs bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded-full font-bold">
+            ⭐ <span id="hud-score">0</span>
+          </span>
+        </div>
+        <!-- 3 Badges Display -->
+        <div class="flex items-center gap-1.5 mt-0.5">
+          <span id="badge-1" title="Road Badge" class="text-xs px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-400 font-bold transition-all">🏅 Road</span>
+          <span id="badge-2" title="Park Badge" class="text-xs px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-400 font-bold transition-all">🏅 Park</span>
+          <span id="badge-3" title="Sky Badge" class="text-xs px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-400 font-bold transition-all">🏅 Sky</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Current Quest Objective -->
+    <div class="order-3 lg:order-2 w-full lg:w-auto flex-1 max-w-xl bg-slate-800/90 border border-sky-500/40 rounded-xl px-3 py-1.5 flex items-center gap-2">
+      <span class="text-amber-400 text-base shrink-0">🧭</span>
+      <p id="hud-quest" class="text-xs sm:text-sm font-bold text-sky-200 truncate">
+        Talk to Officer Anna in Town Square!
+      </p>
+    </div>
+
+    <!-- Right: Utility Buttons -->
+    <div class="order-2 lg:order-3 flex items-center gap-1.5 sm:gap-2">
+      <button id="btn-auto-hint" class="bg-amber-600 hover:bg-amber-500 active:translate-y-0.5 text-white font-bold text-xs sm:text-sm px-2.5 py-1.5 rounded-xl border-b-2 border-amber-800 shadow flex items-center gap-1 cursor-pointer">
+        <span>💡</span><span id="auto-hint-label">Gợi ý TV: BẬT</span>
+      </button>
+      <button id="btn-guide" class="bg-emerald-600 hover:bg-emerald-500 active:translate-y-0.5 text-white font-bold text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 rounded-xl border-b-2 border-emerald-800 shadow flex items-center gap-1 cursor-pointer">
+        <span>📖</span><span>Sổ tay Unit 6</span>
+      </button>
+      <button id="btn-sound" class="bg-slate-700 hover:bg-slate-600 active:translate-y-0.5 text-amber-300 font-bold text-xs sm:text-sm px-2.5 py-1.5 rounded-xl border-b-2 border-slate-900 shadow cursor-pointer" title="Toggle Sound">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN GAME VIEWPORT -->
+  <main class="relative flex-1 w-full overflow-hidden bg-slate-950 flex items-center justify-center">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- FLOATING TOP-LEFT ZONE INDICATOR -->
+    <div class="absolute top-3 left-3 bg-slate-900/85 backdrop-blur-sm border border-slate-600/80 rounded-xl px-3 py-1.5 pointer-events-none shadow-md">
+      <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Area / Khu vực</div>
+      <div id="zone-label" class="font-display text-sm sm:text-base text-amber-300 font-bold">Center • Town Square</div>
+    </div>
+
+    <!-- ROAD WARNING TOAST POPUP -->
+    <div id="road-toast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 bg-rose-600/95 border-2 border-amber-300 text-white px-4 py-2.5 rounded-2xl shadow-2xl z-30 flex items-center gap-2.5 max-w-md w-[90%] animate-bounce">
+      <span class="text-2xl">🛑</span>
+      <div>
+        <div class="font-display font-bold text-sm sm:text-base text-amber-200">Stop! Don't cross!</div>
+        <div class="text-xs sm:text-sm font-semibold">The light is RED! Look left and right! <span class="text-amber-200">(Đèn đang ĐỎ! Hãy nhìn trái và phải!)</span></div>
+      </div>
+    </div>
+
+    <!-- INTERACTION PROMPT PILL -->
+    <div id="interact-prompt" class="hidden absolute bottom-28 sm:bottom-8 left-1/2 -translate-x-1/2 bg-amber-400 text-slate-950 font-display font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full shadow-lg border-2 border-white z-20 pointer-events-none">
+      Press SPACE or Tap [TALK / NÓI CHUYỆN]!
+    </div>
+
+    <!-- DIALOGUE & CHALLENGE OVERLAY -->
+    <div id="dialogue-overlay" class="hidden absolute inset-0 bg-slate-950/60 backdrop-blur-[2px] z-30 flex items-end sm:items-center justify-center p-2 sm:p-4">
+      <div class="rpg-panel w-full max-w-2xl rounded-2xl p-4 sm:p-5 text-slate-100 flex flex-col gap-3 max-h-[90vh] overflow-y-auto">
+        <!-- Speaker Header -->
+        <div class="flex items-center justify-between gap-2 border-b border-slate-700 pb-2.5">
+          <div class="flex items-center gap-3">
+            <div id="dlg-avatar" class="w-12 h-12 rounded-xl bg-slate-800 border-2 border-amber-400 flex items-center justify-center text-2xl shrink-0 shadow-inner">
+              👮‍♀️
+            </div>
+            <div>
+              <div id="dlg-speaker" class="font-display text-lg sm:text-xl font-bold text-amber-300 leading-tight">Officer Anna</div>
+              <div id="dlg-subtitle" class="text-xs text-sky-300 font-bold">Town Square</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-toggle-hint" class="bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400 text-amber-200 font-bold text-xs px-2.5 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer transition-colors">
+              <span>💡</span><span>Gợi ý Tiếng Việt</span>
+            </button>
+            <span id="dlg-step-badge" class="hidden sm:inline-block text-xs bg-slate-800 border border-slate-600 px-2.5 py-1 rounded-full text-slate-300 font-bold">
+              Story
+            </span>
+          </div>
+        </div>
+
+        <!-- Dialogue Text (Click to skip typewriter) -->
+        <div id="dlg-text" title="Click to show full text" class="text-sm sm:text-base leading-relaxed font-semibold text-slate-100 min-h-[3.2rem] bg-slate-900/80 p-3.5 rounded-xl border border-slate-700/80 cursor-pointer">
+          ...
+        </div>
+
+        <!-- Vietnamese Hint Box -->
+        <div id="dlg-vi-hint" class="hidden bg-amber-950/80 border border-amber-400/70 rounded-xl p-3 text-xs sm:text-sm text-amber-100 flex items-start gap-2.5">
+          <span class="text-lg shrink-0">💡</span>
+          <div id="dlg-vi-hint-text" class="leading-relaxed"></div>
+        </div>
+
+        <!-- Feedback Banner (for quiz/riddle answers) -->
+        <div id="dlg-feedback" class="hidden rounded-xl p-3 text-xs sm:text-sm font-bold border"></div>
+
+        <!-- Interactive Choices Container -->
+        <div id="dlg-choices" class="flex flex-col gap-2"></div>
+
+        <!-- Continue / Close Button -->
+        <div id="dlg-actions" class="flex justify-end gap-2 pt-1">
+          <button id="dlg-next-btn" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-bold text-sm sm:text-base px-5 py-2 rounded-xl border-b-4 border-amber-700 shadow-lg cursor-pointer">
+            Next ➔
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- START / TITLE SCREEN OVERLAY -->
+    <div id="title-screen" class="absolute inset-0 bg-slate-950/90 backdrop-blur-md z-40 flex items-center justify-center p-4">
+      <div class="rpg-panel max-w-xl w-full rounded-3xl p-6 sm:p-8 text-center flex flex-col items-center gap-4">
+        <div class="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
+          Academy Stars 2 • Unit 6: Stay Safe!
+        </div>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
+          Ella & The Mystery of <span class="text-amber-400">Safety Sam</span>
+        </h1>
+        <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+          Oh no! <strong class="text-rose-400">Mr. Silly</strong> locked <strong class="text-sky-300">Safety Sam</strong> in the Secret House and mixed up all our safety rules!
+          Help <strong class="text-pink-400">Ella</strong> walk around Star Town and win <strong class="text-amber-300">3 Safety Badges</strong>!
+        </p>
+        <p class="text-amber-200/90 text-xs sm:text-sm bg-amber-950/50 border border-amber-500/30 rounded-xl px-3 py-2">
+          💡 <strong>Có sẵn nút "Gợi ý Tiếng Việt"</strong> ở mọi câu thoại & câu hỏi để giúp em hiểu bài dễ dàng!
+        </p>
+
+        <div class="grid grid-cols-3 gap-2 w-full text-xs bg-slate-900/80 p-3 rounded-2xl border border-slate-700">
+          <div class="flex flex-col items-center gap-1">
+            <span class="text-xl">🚦</span>
+            <span class="font-bold text-amber-300">Stop! Don't run!</span>
+            <span class="text-slate-400">Câu mệnh lệnh</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <span class="text-xl">👨‍👩‍👧‍👦</span>
+            <span class="font-bold text-emerald-300">people, children</span>
+            <span class="text-slate-400">Số nhiều đặc biệt</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <span class="text-xl">🚁</span>
+            <span class="font-bold text-sky-300">cl, gl, sl</span>
+            <span class="text-slate-400">Phát âm Unit 6</span>
+          </div>
+        </div>
+
+        <button id="btn-start-game" class="mt-1 w-full sm:w-auto bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-display font-bold text-lg sm:text-xl px-8 py-3.5 rounded-2xl border-b-4 border-orange-700 shadow-xl cursor-pointer transition-transform active:translate-y-0.5">
+          🚀 Start Game / Bắt đầu chơi!
+        </button>
+        <p class="text-[11px] text-slate-400">
+          Di chuyển: <strong>Phím mũi tên / WASD</strong> • Nói chuyện: <strong>SPACE / ENTER</strong> (hoặc nút trên màn hình)
+        </p>
+      </div>
+    </div>
+
+    <!-- VICTORY SUMMARY MODAL -->
+    <div id="victory-screen" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+      <div class="rpg-panel max-w-lg w-full rounded-3xl p-6 sm:p-8 text-center flex flex-col items-center gap-4">
+        <div class="text-5xl">🏆🦸‍♂️🌟</div>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-amber-300">
+          Great Job, Ella!
+        </h2>
+        <p class="text-slate-200 text-sm sm:text-base">
+          You stopped <strong>Mr. Silly</strong>, fixed all the rules in Star Town, and saved <strong>Safety Sam</strong>!
+          <br><span class="text-amber-200 text-xs sm:text-sm">(Em đã giúp Ella đánh bại Mr. Silly và giải cứu Safety Sam thành công!)</span>
+        </p>
+
+        <div class="w-full bg-slate-900/90 border border-slate-700 rounded-2xl p-4 grid grid-cols-3 gap-2 text-center">
+          <div>
+            <div class="text-xs text-slate-400 font-bold">STARS / ĐIỂM</div>
+            <div id="vic-score" class="font-display text-2xl font-bold text-amber-400">1200</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400 font-bold">CORRECT / ĐÚNG</div>
+            <div id="vic-accuracy" class="font-display text-2xl font-bold text-emerald-400">100%</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400 font-bold">BADGES</div>
+            <div class="font-display text-2xl font-bold text-sky-400">3 / 3</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-2 text-xs font-bold">
+          <span class="bg-amber-500/20 border border-amber-400 text-amber-300 px-3 py-1 rounded-full">🏅 Road Badge</span>
+          <span class="bg-emerald-500/20 border border-emerald-400 text-emerald-300 px-3 py-1 rounded-full">🏅 Park Badge</span>
+          <span class="bg-sky-500/20 border border-sky-400 text-sky-300 px-3 py-1 rounded-full">🏅 Sky Badge</span>
+        </div>
+
+        <button id="btn-play-again" class="mt-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-base sm:text-lg px-7 py-3 rounded-2xl border-b-4 border-emerald-700 shadow-lg cursor-pointer">
+          🔄 Play Again / Chơi lại
+        </button>
+      </div>
+    </div>
+
+    <!-- UNIT 6 STUDY GUIDE MODAL (BILINGUAL ENGLISH - VIETNAMESE) -->
+    <div id="guide-modal" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm z-40 flex items-center justify-center p-3 sm:p-6">
+      <div class="rpg-panel max-w-2xl w-full rounded-2xl p-5 max-h-[88vh] flex flex-col gap-3">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-2.5">
+          <h3 class="font-display text-xl font-bold text-amber-300">📖 Sổ tay Academy Stars 2 — Unit 6: Stay Safe!</h3>
+          <button id="btn-close-guide" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1 rounded-lg text-sm cursor-pointer">✕ Đóng</button>
+        </div>
+        <div class="overflow-y-auto pr-1 space-y-4 text-xs sm:text-sm text-slate-200">
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700">
+            <h4 class="font-display font-bold text-sky-300 text-base mb-1">1. Từ vựng Phương tiện & An toàn (Vocabulary)</h4>
+            <p><strong class="text-amber-300">Phương tiện:</strong> bus (xe buýt), car (ô tô), helicopter (trực thăng), lorry (xe tải lớn), motorbike (xe máy), plane (máy bay), train (tàu hỏa), bike (xe đạp).</p>
+            <p class="mt-1"><strong class="text-amber-300">An toàn:</strong> helmet (mũ bảo hiểm), pavement (vỉa hè), seat belt (dây an toàn), shout (la hét), traffic light (đèn giao thông), cross (băng qua đường).</p>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700">
+            <h4 class="font-display font-bold text-emerald-300 text-base mb-1">2. Ngữ pháp: Câu mệnh lệnh (Imperatives: Do / Don't)</h4>
+            <ul class="list-disc list-inside space-y-1">
+              <li><strong class="text-emerald-400">Khuyên nên làm (+):</strong> Dùng động từ nguyên mẫu! → <em>"<strong>Stop!</strong>"</em> (Dừng lại!), <em>"<strong>Look</strong> left and right."</em> (Nhìn trái và phải), <em>"<strong>Wear</strong> a helmet."</em> (Đội mũ bảo hiểm), <em>"<strong>Put on</strong> your seat belt."</em> (Thắt dây an toàn).</li>
+              <li><strong class="text-rose-400">Khuyên KHÔNG làm (-):</strong> Dùng <strong>Don't</strong> + động từ nguyên mẫu (không dùng "Don't to...") → <em>"<strong>Don't cross!</strong>"</em> (Đừng băng qua!), <em>"<strong>Don't run!</strong>"</em> (Đừng chạy!), <em>"<strong>Don't shout!</strong>"</em> (Đừng la hét!).</li>
+            </ul>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700">
+            <h4 class="font-display font-bold text-amber-300 text-base mb-1">3. Danh từ số nhiều bất quy tắc (Irregular Plurals)</h4>
+            <p class="text-slate-300 mb-1.5">Những từ này khi chuyển sang số nhiều <strong>KHÔNG thêm "s"</strong>:</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center font-bold">
+              <div class="bg-slate-800 p-2 rounded-lg border border-slate-600">1 person → <span class="text-amber-300">people</span><br><span class="text-[11px] text-slate-400">(người)</span></div>
+              <div class="bg-slate-800 p-2 rounded-lg border border-slate-600">1 child → <span class="text-amber-300">children</span><br><span class="text-[11px] text-slate-400">(trẻ em)</span></div>
+              <div class="bg-slate-800 p-2 rounded-lg border border-slate-600">1 man → <span class="text-amber-300">men</span><br><span class="text-[11px] text-slate-400">(đàn ông)</span></div>
+              <div class="bg-slate-800 p-2 rounded-lg border border-slate-600">1 woman → <span class="text-amber-300">women</span><br><span class="text-[11px] text-slate-400">(phụ nữ)</span></div>
+            </div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700">
+            <h4 class="font-display font-bold text-pink-300 text-base mb-1">4. Ngữ âm: Âm ghép (Phonics: cl, gl, sl)</h4>
+            <p><strong class="text-pink-300">cl:</strong> cloud (đám mây), clap (vỗ tay), clean (sạch sẽ), climb (leo trèo)</p>
+            <p><strong class="text-pink-300">gl:</strong> gloves (găng tay), glue (keo dán), glass (ly thủy tinh)</p>
+            <p><strong class="text-pink-300">sl:</strong> slow / slowly (chậm / chậm rãi), sleep (ngủ), slide (cầu trượt)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ON-SCREEN MOBILE / TABLET CONTROLS -->
+    <div id="touch-controls" class="sm:hidden absolute bottom-3 inset-x-3 flex items-end justify-between z-20 pointer-events-none">
+      <!-- D-Pad -->
+      <div class="grid grid-cols-3 gap-1 w-32 h-32 pointer-events-auto opacity-85">
+        <div></div>
+        <button data-dir="up" class="dpad-btn bg-slate-800/90 active:bg-amber-500 border-2 border-slate-500 rounded-xl flex items-center justify-center text-lg font-bold shadow">▲</button>
+        <div></div>
+        <button data-dir="left" class="dpad-btn bg-slate-800/90 active:bg-amber-500 border-2 border-slate-500 rounded-xl flex items-center justify-center text-lg font-bold shadow">◀</button>
+        <div class="bg-slate-900/60 rounded-xl border border-slate-700"></div>
+        <button data-dir="right" class="dpad-btn bg-slate-800/90 active:bg-amber-500 border-2 border-slate-500 rounded-xl flex items-center justify-center text-lg font-bold shadow">▶</button>
+        <div></div>
+        <button data-dir="down" class="dpad-btn bg-slate-800/90 active:bg-amber-500 border-2 border-slate-500 rounded-xl flex items-center justify-center text-lg font-bold shadow">▼</button>
+        <div></div>
+      </div>
+
+      <!-- Action Button -->
+      <button id="btn-mobile-act" class="pointer-events-auto w-24 h-20 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 active:scale-95 border-4 border-white text-slate-950 font-display font-bold text-xs shadow-xl flex flex-col items-center justify-center text-center leading-tight px-1">
+        <span class="text-lg">💬</span>
+        <span>TALK / NÓI CHUYỆN</span>
+      </button>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * ELLA & THE MYSTERY OF SAFETY SAM
+     * 2D Top-Down Educational RPG (Academy Stars 2 - Unit 6: Stay Safe!)
+     * Graded English for Grade 2/3 + Interactive Vietnamese Hints
+     * ============================================================================
+     */
+
+    // ----------------------------------------------------------------------------
+    // 1. WEB AUDIO API SYNTHESIZER (Gentle Retro Chimes - No External Audio URLs)
+    // ----------------------------------------------------------------------------
+    class SoundEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type = 'sine', duration = 0.1, vol = 0.07, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      step() {
+        this.playTone(170 + Math.random() * 25, 'triangle', 0.04, 0.025);
+      }
+
+      blip() {
+        this.playTone(540, 'sine', 0.035, 0.03);
+      }
+
+      correct() {
+        this.playTone(523.25, 'triangle', 0.12, 0.09, 0);     // C5
+        this.playTone(659.25, 'triangle', 0.12, 0.09, 0.09);  // E5
+        this.playTone(783.99, 'triangle', 0.22, 0.11, 0.18); // G5
+      }
+
+      wrong() {
+        this.playTone(230, 'triangle', 0.15, 0.08, 0);
+        this.playTone(185, 'triangle', 0.22, 0.08, 0.13);
+      }
+
+      badgeFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, i) => {
+          this.playTone(n, 'triangle', 0.18, 0.09, i * 0.11);
+        });
+      }
+
+      victoryFanfare() {
+        const melody = [
+          { f: 523.25, d: 0.14, t: 0 },
+          { f: 523.25, d: 0.14, t: 0.15 },
+          { f: 523.25, d: 0.14, t: 0.30 },
+          { f: 659.25, d: 0.35, t: 0.45 },
+          { f: 587.33, d: 0.22, t: 0.82 },
+          { f: 659.25, d: 0.22, t: 1.06 },
+          { f: 783.99, d: 0.55, t: 1.30 }
+        ];
+        melody.forEach(m => this.playTone(m.f, 'triangle', m.d, 0.11, m.t));
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    // ----------------------------------------------------------------------------
+    // 2. GAME STATE, CONFETTI PARTICLES & WORLD ENTITIES
+    // ----------------------------------------------------------------------------
+    const WORLD_W = 1600;
+    const WORLD_H = 1200;
+
+    const state = {
+      started: false,
+      dialogueOpen: false,
+      autoShowViHint: true, // Always-on Vietnamese hint toggle (default ON for easy learning)
+      score: 0,
+      totalAttempts: 0,
+      correctAttempts: 0,
+      badges: {
+        road: false, // Badge 1 (South)
+        park: false, // Badge 2 (West)
+        sky: false   // Badge 3 (East)
+      },
+      questFlags: {
+        annaMet: false,
+        charlieHelped: false,
+        bobHelped: false,
+        lukeHelped: false,
+        grandmaHelped: false,
+        daisyHelped: false,
+        chestOpened: false,
+        gateOpened: false,
+        bossDefeated: false
+      },
+      trafficLight: {
+        state: 'RED_PED',
+        timer: 0
+      },
+      roadToastTimer: 0
+    };
+
+    // Celebratory confetti particles
+    let confettiParticles = [];
+
+    function spawnConfetti() {
+      const colors = ['#facc15', '#ec4899', '#38bdf8', '#4ade80', '#f97316', '#a855f7'];
+      confettiParticles = [];
+      for (let i = 0; i < 110; i++) {
+        confettiParticles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * -canvas.height,
+          vx: (Math.random() - 0.5) * 120,
+          vy: 110 + Math.random() * 160,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 6
+        });
+      }
+    }
+
+    // Protagonist: Ella (starts in Town Square right near Officer Anna)
+    const player = {
+      x: 800,
+      y: 635,
+      w: 28,
+      h: 32,
+      speed: 225,
+      dir: 'up',
+      walkFrame: 0,
+      stepTimer: 0
+    };
+
+    // Moving vehicles on Crosswalk Road (South: y = 760..870)
+    const vehicles = [
+      { type: 'lorry', x: 160, y: 772, w: 88, h: 38, speed: 130, dir: 1, color: '#ef4444' },
+      { type: 'car', x: 960, y: 774, w: 56, h: 34, speed: 160, dir: 1, color: '#3b82f6' },
+      { type: 'bus', x: 1340, y: 822, w: 96, h: 38, speed: 120, dir: -1, color: '#dc2626' },
+      { type: 'motorbike', x: 520, y: 826, w: 42, h: 26, speed: 175, dir: -1, color: '#10b981' }
+    ];
+
+    // Solid collision obstacles
+    const obstacles = [
+      // World borders
+      { x: 0, y: 0, w: WORLD_W, h: 40 },
+      { x: 0, y: WORLD_H - 30, w: WORLD_W, h: 30 },
+      { x: 0, y: 0, w: 30, h: WORLD_H },
+      { x: WORLD_W - 30, y: 0, w: 30, h: WORLD_H },
+
+      // North Secret House Walls (Gate opening at x: 740..860, y: 230)
+      { x: 520, y: 70, w: 560, h: 160, label: 'SECRET_HOUSE' },
+      { x: 520, y: 230, w: 220, h: 24 },
+      { x: 860, y: 230, w: 220, h: 24 },
+
+      // West Star Park Pond & Benches
+      { x: 140, y: 420, w: 190, h: 120, label: 'POND' },
+      { x: 390, y: 465, w: 66, h: 24, label: 'BENCH' },
+
+      // East Sky & Train Station Hangar & Phonics Chest
+      { x: 1240, y: 340, w: 240, h: 130, label: 'HANGAR' },
+      { x: 1360, y: 545, w: 46, h: 36, label: 'CHEST' },
+
+      // Parked Yellow School Bus near South-East Bus Stop
+      { x: 1030, y: 905, w: 104, h: 44, label: 'SCHOOL_BUS' },
+
+      // Trees
+      { x: 100, y: 220, w: 44, h: 44 },
+      { x: 260, y: 240, w: 44, h: 44 },
+      { x: 420, y: 210, w: 44, h: 44 },
+      { x: 110, y: 630, w: 44, h: 44 },
+      { x: 380, y: 640, w: 44, h: 44 },
+      { x: 1180, y: 210, w: 44, h: 44 },
+      { x: 1480, y: 230, w: 44, h: 44 },
+      { x: 220, y: 980, w: 44, h: 44 },
+      { x: 1340, y: 990, w: 44, h: 44 }
+    ];
+
+    const northGateObstacle = { x: 740, y: 230, w: 120, h: 24, label: 'NORTH_GATE' };
+
+    // Interactive NPCs & Objects across all 5 zones
+    const interactables = [
+      {
+        id: 'officer_anna',
+        name: 'Officer Anna',
+        role: 'Town Square (Center)',
+        x: 800,
+        y: 550,
+        w: 36,
+        h: 36,
+        hasQuest: () => !state.questFlags.annaMet,
+        trigger: () => talkOfficerAnna()
+      },
+      {
+        id: 'charlie',
+        name: 'Charlie',
+        role: 'Crosswalk Road (South)',
+        x: 710,
+        y: 905,
+        w: 36,
+        h: 36,
+        hasQuest: () => !state.questFlags.charlieHelped,
+        trigger: () => startSouthCharlie()
+      },
+      {
+        id: 'bob',
+        name: 'Driver Bob',
+        role: 'School Bus Stop (South)',
+        x: 995,
+        y: 915,
+        w: 36,
+        h: 36,
+        hasQuest: () => state.questFlags.charlieHelped && !state.questFlags.bobHelped,
+        trigger: () => startSouthBob()
+      },
+      {
+        id: 'luke',
+        name: 'Luke',
+        role: 'Star Park (West)',
+        x: 310,
+        y: 355,
+        w: 36,
+        h: 36,
+        hasQuest: () => !state.questFlags.lukeHelped,
+        trigger: () => startWestLuke()
+      },
+      {
+        id: 'grandma',
+        name: 'Grandma',
+        role: 'Park Playground (West)',
+        x: 422,
+        y: 515,
+        w: 36,
+        h: 36,
+        hasQuest: () => state.questFlags.lukeHelped && !state.questFlags.grandmaHelped,
+        trigger: () => startWestGrandma()
+      },
+      {
+        id: 'daisy',
+        name: 'Pilot Daisy',
+        role: 'Sky & Train Station (East)',
+        x: 1265,
+        y: 545,
+        w: 36,
+        h: 36,
+        hasQuest: () => !state.questFlags.daisyHelped,
+        trigger: () => startEastDaisy()
+      },
+      {
+        id: 'phonics_chest',
+        name: 'Phonics Chest',
+        role: 'Sky Station (East)',
+        x: 1383,
+        y: 565,
+        w: 50,
+        h: 40,
+        hasQuest: () => state.questFlags.daisyHelped && !state.questFlags.chestOpened,
+        trigger: () => startEastChest()
+      },
+      {
+        id: 'north_gate',
+        name: 'Secret House Gate',
+        role: 'North Gate',
+        x: 800,
+        y: 268,
+        w: 110,
+        h: 34,
+        hasQuest: () => getBadgeCount() === 3 && !state.questFlags.bossDefeated,
+        trigger: () => interactNorthGate()
+      },
+      {
+        id: 'mr_silly',
+        name: 'Mr. Silly & Safety Sam',
+        role: 'Secret House (North)',
+        x: 800,
+        y: 165,
+        w: 72,
+        h: 40,
+        hasQuest: () => state.questFlags.gateOpened && !state.questFlags.bossDefeated,
+        trigger: () => startBossMrSilly()
+      }
+    ];
+
+    // ----------------------------------------------------------------------------
+    // 3. DIALOGUE, TYPEWRITER (CLICK-TO-SKIP) & VIETNAMESE HINT ENGINE
+    // ----------------------------------------------------------------------------
+    const dlgOverlay = document.getElementById('dialogue-overlay');
+    const dlgAvatar = document.getElementById('dlg-avatar');
+    const dlgSpeaker = document.getElementById('dlg-speaker');
+    const dlgSubtitle = document.getElementById('dlg-subtitle');
+    const dlgStepBadge = document.getElementById('dlg-step-badge');
+    const dlgText = document.getElementById('dlg-text');
+    const dlgViHintBox = document.getElementById('dlg-vi-hint');
+    const dlgViHintText = document.getElementById('dlg-vi-hint-text');
+    const dlgFeedback = document.getElementById('dlg-feedback');
+    const dlgChoices = document.getElementById('dlg-choices');
+    const dlgNextBtn = document.getElementById('dlg-next-btn');
+    const btnToggleHint = document.getElementById('btn-toggle-hint');
+
+    let currentSequence = [];
+    let currentStepIndex = 0;
+    let onSequenceComplete = null;
+    let typewriterTimer = null;
+    let isTyping = false;
+    let currentFullText = '';
+
+    function openDialogueSequence(steps, onComplete = null) {
+      state.dialogueOpen = true;
+      currentSequence = steps;
+      currentStepIndex = 0;
+      onSequenceComplete = onComplete;
+      dlgOverlay.classList.remove('hidden');
+      renderDialogueStep();
+    }
+
+    function closeDialogue() {
+      state.dialogueOpen = false;
+      dlgOverlay.classList.add('hidden');
+      if (typewriterTimer) clearInterval(typewriterTimer);
+      isTyping = false;
+      updateHUD();
+    }
+
+    function finishTypewriterNow() {
+      if (typewriterTimer) clearInterval(typewriterTimer);
+      dlgText.innerHTML = currentFullText;
+      isTyping = false;
+    }
+
+    // Click dialogue text box to skip typewriter animation immediately
+    dlgText.addEventListener('click', () => {
+      if (isTyping) finishTypewriterNow();
+    });
+
+    function typeText(element, fullText) {
+      if (typewriterTimer) clearInterval(typewriterTimer);
+      currentFullText = fullText;
+      element.innerHTML = '';
+
+      if (fullText.includes('<')) {
+        element.innerHTML = fullText;
+        isTyping = false;
+        sfx.blip();
+        return;
+      }
+
+      isTyping = true;
+      let idx = 0;
+      typewriterTimer = setInterval(() => {
+        element.textContent += fullText.charAt(idx);
+        if (idx % 3 === 0) sfx.blip();
+        idx++;
+        if (idx >= fullText.length) {
+          clearInterval(typewriterTimer);
+          isTyping = false;
+        }
+      }, 13);
+    }
+
+    function updateHintBoxVisibility(step) {
+      if (step && step.viHint) {
+        btnToggleHint.classList.remove('hidden');
+        dlgViHintText.innerHTML = step.viHint;
+        if (state.autoShowViHint) {
+          dlgViHintBox.classList.remove('hidden');
+          btnToggleHint.classList.add('bg-amber-500/40');
+        } else {
+          dlgViHintBox.classList.add('hidden');
+          btnToggleHint.classList.remove('bg-amber-500/40');
+        }
+      } else {
+        btnToggleHint.classList.add('hidden');
+        dlgViHintBox.classList.add('hidden');
+      }
+    }
+
+    btnToggleHint.addEventListener('click', () => {
+      sfx.blip();
+      dlgViHintBox.classList.toggle('hidden');
+      btnToggleHint.classList.toggle('bg-amber-500/40');
+    });
+
+    function renderDialogueStep() {
+      const step = currentSequence[currentStepIndex];
+      if (!step) {
+        closeDialogue();
+        if (onSequenceComplete) onSequenceComplete();
+        return;
+      }
+
+      dlgAvatar.textContent = step.avatar || '💬';
+      dlgSpeaker.textContent = step.speaker || 'Character';
+      dlgSubtitle.textContent = step.subtitle || 'Star Town';
+      dlgStepBadge.textContent = step.badgeText || `${currentStepIndex + 1} / ${currentSequence.length}`;
+      dlgFeedback.classList.add('hidden');
+      dlgChoices.innerHTML = '';
+
+      typeText(dlgText, step.text);
+      updateHintBoxVisibility(step);
+
+      if (step.choices && step.choices.length > 0) {
+        dlgNextBtn.classList.add('hidden');
+        step.choices.forEach((choice, index) => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn w-full text-left bg-slate-800 border-2 border-slate-600 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-100 flex items-center gap-2.5 cursor-pointer';
+          btn.innerHTML = `
+            <span class="w-6 h-6 rounded-lg bg-slate-700 text-amber-300 flex items-center justify-center text-xs shrink-0">${index + 1}</span>
+            <span>${choice.label}</span>
+          `;
+          btn.onclick = () => handleChoiceClick(step, choice, btn);
+          dlgChoices.appendChild(btn);
+        });
+      } else {
+        dlgNextBtn.classList.remove('hidden');
+        dlgNextBtn.textContent = currentStepIndex === currentSequence.length - 1 ? 'OK! ✔' : 'Next ➔';
+      }
+    }
+
+    function handleChoiceClick(step, choice, clickedBtn) {
+      if (isTyping) finishTypewriterNow();
+      state.totalAttempts++;
+      const allBtns = dlgChoices.querySelectorAll('button');
+
+      if (choice.correct) {
+        state.correctAttempts++;
+        addScore(choice.points || 100);
+        sfx.correct();
+
+        allBtns.forEach(b => {
+          b.disabled = true;
+          b.classList.add('opacity-60');
+        });
+        clickedBtn.classList.remove('opacity-60', 'bg-slate-800', 'border-slate-600');
+        clickedBtn.classList.add('bg-emerald-700', 'border-emerald-400', 'text-white');
+
+        dlgFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-bold border bg-emerald-950/90 border-emerald-400 text-emerald-200';
+        dlgFeedback.innerHTML = `✅ <strong>Great job!</strong> ${choice.feedback}`;
+        dlgFeedback.classList.remove('hidden');
+
+        dlgNextBtn.classList.remove('hidden');
+        dlgNextBtn.textContent = currentStepIndex === currentSequence.length - 1 ? 'Done! ✔' : 'Next ➔';
+      } else {
+        sfx.wrong();
+        clickedBtn.disabled = true;
+        clickedBtn.classList.remove('bg-slate-800', 'border-slate-600');
+        clickedBtn.classList.add('bg-rose-900/80', 'border-rose-500', 'text-rose-200', 'opacity-75');
+
+        dlgFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-bold border bg-rose-950/90 border-rose-400 text-rose-200';
+        dlgFeedback.innerHTML = `❌ <strong>Try again!</strong> ${choice.feedback}`;
+        dlgFeedback.classList.remove('hidden');
+      }
+    }
+
+    dlgNextBtn.onclick = () => {
+      if (isTyping) {
+        finishTypewriterNow();
+        return;
+      }
+      currentStepIndex++;
+      renderDialogueStep();
+    };
+
+    // ----------------------------------------------------------------------------
+    // 4. GRADED ACADEMY STARS 2 (UNIT 6) STORY & QUESTS WITH VIETNAMESE HINTS
+    // ----------------------------------------------------------------------------
+
+    // CENTER: OFFICER ANNA IN TOWN SQUARE
+    function talkOfficerAnna() {
+      openDialogueSequence([
+        {
+          avatar: '👮‍♀️',
+          speaker: 'Officer Anna',
+          subtitle: 'Town Square (Center)',
+          badgeText: 'Story',
+          text: 'Oh no! Mr. Silly locked Safety Sam in the Secret House! He mixed up all our safety rules. Please help!',
+          viHint: '<strong>Dịch:</strong> "Ôi không! Ông Mr. Silly đã nhốt chú Safety Sam vào Ngôi nhà Bí mật rồi! Ông ấy làm đảo lộn hết các quy tắc an toàn của chúng ta. Làm ơn hãy giúp với!"<br><strong>Mục tiêu:</strong> Đi tới 3 khu vực <strong>Nam (South)</strong>, <strong>Tây (West)</strong>, và <strong>Đông (East)</strong> để lấy 3 huy hiệu nhé!'
+        },
+        {
+          avatar: '👧',
+          speaker: 'Ella',
+          subtitle: 'Town Square (Center)',
+          badgeText: 'Ready!',
+          text: 'I can help! First, I will go South to Crosswalk Road!',
+          viHint: '<strong>Dịch:</strong> "Cháu có thể giúp ạ! Đầu tiên, cháu sẽ đi xuống phía <strong>Nam (South)</strong> tới Đường vạch sang đường (Crosswalk Road)!"'
+        }
+      ], () => {
+        state.questFlags.annaMet = true;
+        updateHUD();
+      });
+    }
+
+    // SOUTH: CHARLIE AT CROSSWALK ROAD (Q1 & Q2)
+    function startSouthCharlie() {
+      if (state.questFlags.charlieHelped) {
+        openDialogueSequence([{
+          avatar: '👦',
+          speaker: 'Charlie',
+          subtitle: 'Crosswalk Road (South)',
+          text: 'Thank you, Ella! Now go right and talk to Driver Bob by the yellow school bus!',
+          viHint: '<strong>Dịch:</strong> "Cảm ơn Ella! Bây giờ bạn đi sang phải và nói chuyện với bác tài xế Bob (Driver Bob) ở cạnh xe buýt trường học màu vàng nhé!"'
+        }]);
+        return;
+      }
+
+      openDialogueSequence([
+        {
+          avatar: '👦',
+          speaker: 'Charlie',
+          subtitle: 'Crosswalk Road (South)',
+          badgeText: 'Road • Q1',
+          text: 'Hi, Ella! I want to cross the road. Look! A big vehicle is coming. It is very big. It carries boxes. What is it?',
+          viHint: '<strong>Dịch:</strong> "Chào Ella! Tớ muốn băng qua đường. Nhìn kìa! Một chiếc xe rất to đang tới. Nó chở nhiều thùng hàng. Đó là xe gì?"<br><strong>Gợi ý từ vựng:</strong> <em>lorry</em> = xe tải lớn; <em>bike</em> = xe đạp; <em>helicopter</em> = máy bay trực thăng.',
+          choices: [
+            {
+              label: 'A bike',
+              correct: false,
+              feedback: 'A bike has two small wheels. Look at the clue: it is very big and carries boxes! <em>(Xe đạp rất nhỏ, không chở nhiều thùng hàng đâu!)</em>'
+            },
+            {
+              label: 'A lorry',
+              correct: true,
+              feedback: 'Yes! A lorry is a big truck that carries boxes. <em>(Đúng rồi! Lorry là xe tải lớn chở hàng.)</em>'
+            },
+            {
+              label: 'A helicopter',
+              correct: false,
+              feedback: 'A helicopter flies in the sky, not on the road! <em>(Trực thăng bay trên trời, không chạy dưới đường!)</em>'
+            }
+          ]
+        },
+        {
+          avatar: '👦',
+          speaker: 'Charlie',
+          subtitle: 'Crosswalk Road (South)',
+          badgeText: 'Road • Q2',
+          text: 'Whoa, that lorry is fast! The traffic light is red! What do you say?',
+          viHint: '<strong>Dịch:</strong> "Ôi, chiếc xe tải đó chạy nhanh quá! Đèn giao thông đang màu ĐỎ! Bạn sẽ nói gì?"<br><strong>Gợi ý ngữ pháp:</strong> Câu mệnh lệnh cấm đoán dùng <strong>Don\'t + động từ nguyên mẫu</strong> (không dùng "Don\'t to...").',
+          choices: [
+            {
+              label: "Stop! Don't cross!",
+              correct: true,
+              feedback: "Awesome! When the light is red, we say: 'Stop! Don't cross!' <em>(Tuyệt vời! Đèn đỏ thì phải dừng lại, không băng qua đường!)</em>"
+            },
+            {
+              label: "Run! Cross the road now!",
+              correct: false,
+              feedback: "Oh no! The light is red. Running is not safe! <em>(Nguy hiểm quá! Đèn đỏ thì không được chạy qua đường!)</em>"
+            },
+            {
+              label: "Don't to cross!",
+              correct: false,
+              feedback: "Good idea, but check grammar: after 'Don't', we say 'Don't cross!' (no 'to'). <em>(Sau 'Don't' ta dùng thẳng động từ 'cross', không có 'to' nhé!)</em>"
+            }
+          ]
+        },
+        {
+          avatar: '👦',
+          speaker: 'Charlie',
+          subtitle: 'Safe on the Pavement',
+          badgeText: 'Done!',
+          text: 'Thanks, Ella! Now I am safe on the pavement. Go right and talk to Driver Bob by the school bus!',
+          viHint: '<strong>Dịch:</strong> "Cảm ơn Ella! Giờ tớ đã đứng an toàn trên vỉa hè (pavement) rồi. Bạn đi sang phải nói chuyện với bác tài xế Bob ở cạnh xe buýt nhé!"'
+        }
+      ], () => {
+        state.questFlags.charlieHelped = true;
+        updateHUD();
+      });
+    }
+
+    // SOUTH: DRIVER BOB BY THE SCHOOL BUS (Q3 -> ROAD BADGE)
+    function startSouthBob() {
+      if (!state.questFlags.charlieHelped) {
+        openDialogueSequence([{
+          avatar: '🚌',
+          speaker: 'Driver Bob',
+          subtitle: 'School Bus Stop (South)',
+          text: 'Hello, Ella! Please help Charlie near the crosswalk first!',
+          viHint: '<strong>Dịch:</strong> "Chào Ella! Cháu hãy giúp bạn Charlie ở gần vạch sang đường (crosswalk) trước nhé!"'
+        }]);
+        return;
+      }
+
+      if (state.questFlags.bobHelped) {
+        openDialogueSequence([{
+          avatar: '🚌',
+          speaker: 'Driver Bob',
+          subtitle: 'School Bus Stop (South)',
+          text: 'You have the Road Badge! Now walk West to Star Park and talk to Luke!',
+          viHint: '<strong>Dịch:</strong> "Cháu đã có Huy hiệu Đường bộ (Road Badge) rồi! Giờ hãy đi sang phía <strong>Tây (West)</strong> tới Công viên Ngôi Sao (Star Park) để gặp bạn Luke nhé!"'
+        }]);
+        return;
+      }
+
+      openDialogueSequence([
+        {
+          avatar: '🚌',
+          speaker: 'Driver Bob',
+          subtitle: 'School Bus Stop (South)',
+          badgeText: 'Road • Q3',
+          text: 'Good job helping Charlie! We are on the bus now. What is the rule?',
+          viHint: '<strong>Dịch:</strong> "Cháu giúp Charlie giỏi lắm! Bây giờ chúng ta đang ở trên xe buýt (on the bus). Quy tắc an toàn là gì?"<br><strong>Gợi ý từ vựng:</strong> <em>Put on your seat belt</em> = Thắt dây an toàn; <em>Don\'t shout</em> = Đừng la hét.',
+          choices: [
+            {
+              label: "Put on your seat belt! Don't shout!",
+              correct: true,
+              feedback: "Yes! Always put on your seat belt and don't shout on the bus! <em>(Đúng rồi! Luôn thắt dây an toàn và không la hét trên xe buýt!)</em>"
+            },
+            {
+              label: "Stand up and shout on the bus!",
+              correct: false,
+              feedback: "No! Standing and shouting is Mr. Silly's bad rule! <em>(Sai rồi! Đứng lên và la hét là quy tắc xấu của Mr. Silly đấy!)</em>"
+            },
+            {
+              label: "Don't put on your seat belt!",
+              correct: false,
+              feedback: "We MUST wear a seat belt on the bus to stay safe! <em>(Chúng ta PHẢI thắt dây an toàn để giữ an toàn nhé!)</em>"
+            }
+          ]
+        },
+        {
+          avatar: '🏅',
+          speaker: 'Driver Bob',
+          subtitle: 'Badge Unlocked!',
+          badgeText: 'Road Badge',
+          text: 'Great work, Ella! Here is the <strong>🏅 Road Badge</strong>! Now go West to <strong>Star Park</strong>!',
+          viHint: '<strong>Chúc mừng!</strong> Cháu đã nhận được <strong>🏅 Huy hiệu Đường bộ (Road Badge)</strong>! Tiếp theo hãy đi sang phía <strong>Tây (West)</strong> tới <strong>Công viên Ngôi Sao (Star Park)</strong>!'
+        }
+      ], () => {
+        state.questFlags.bobHelped = true;
+        unlockBadge('road');
+      });
+    }
+
+    // WEST: LUKE AT STAR PARK (Q1)
+    function startWestLuke() {
+      if (state.questFlags.lukeHelped) {
+        openDialogueSequence([{
+          avatar: '🚲',
+          speaker: 'Luke',
+          subtitle: 'Star Park (West)',
+          text: 'I am wearing my helmet! Now go down and talk to Grandma near the playground!',
+          viHint: '<strong>Dịch:</strong> "Tớ đang đội mũ bảo hiểm rồi! Giờ bạn đi xuống dưới nói chuyện với bà (Grandma) ở gần sân chơi nhé!"'
+        }]);
+        return;
+      }
+
+      openDialogueSequence([
+        {
+          avatar: '🚲',
+          speaker: 'Luke',
+          subtitle: 'Star Park (West)',
+          badgeText: 'Park • Q1',
+          text: 'Hi, Ella! I want to ride my bike in the park. What do I need?',
+          viHint: '<strong>Dịch:</strong> "Chào Ella! Tớ muốn đạp xe (ride my bike) trong công viên. Tớ cần làm gì?"<br><strong>Gợi ý từ vựng:</strong> <em>Wear a helmet</em> = Đội mũ bảo hiểm; <em>gloves</em> = găng tay.',
+          choices: [
+            {
+              label: "Wear a helmet!",
+              correct: true,
+              feedback: "Right! Always wear a helmet when you ride a bike! <em>(Chính xác! Luôn đội mũ bảo hiểm khi đi xe đạp!)</em>"
+            },
+            {
+              label: "Close your eyes!",
+              correct: false,
+              feedback: "No! You must look where you are going! <em>(Không được! Bạn phải nhìn đường khi lái xe chứ!)</em>"
+            },
+            {
+              label: "Don't wear a helmet!",
+              correct: false,
+              feedback: "A helmet keeps your head safe! <em>(Mũ bảo hiểm giúp bảo vệ đầu của bạn rất quan trọng!)</em>"
+            }
+          ]
+        },
+        {
+          avatar: '🚲',
+          speaker: 'Luke',
+          subtitle: 'Star Park (West)',
+          badgeText: 'Done!',
+          text: 'Thank you, Ella! Please talk to Grandma near the playground next!',
+          viHint: '<strong>Dịch:</strong> "Cảm ơn Ella! Tiếp theo bạn hãy nói chuyện với bà (Grandma) ở gần sân chơi nhé!"'
+        }
+      ], () => {
+        state.questFlags.lukeHelped = true;
+        updateHUD();
+      });
+    }
+
+    // WEST: GRANDMA NEAR PLAYGROUND (Q2 & Q3 -> PARK BADGE)
+    function startWestGrandma() {
+      if (!state.questFlags.lukeHelped) {
+        openDialogueSequence([{
+          avatar: '👵',
+          speaker: 'Grandma',
+          subtitle: 'Park Playground (West)',
+          text: 'Hello, Ella! Please talk to Luke on his bike first!',
+          viHint: '<strong>Dịch:</strong> "Chào Ella! Cháu hãy nói chuyện với bạn Luke đang đi xe đạp ở phía trên trước nhé!"'
+        }]);
+        return;
+      }
+
+      if (state.questFlags.grandmaHelped) {
+        openDialogueSequence([{
+          avatar: '👵',
+          speaker: 'Grandma',
+          subtitle: 'Park Playground (West)',
+          text: 'You have the Park Badge! Now walk East to Sky & Train Station and talk to Pilot Daisy!',
+          viHint: '<strong>Dịch:</strong> "Cháu đã có Huy hiệu Công viên (Park Badge) rồi! Giờ hãy đi sang phía <strong>Đông (East)</strong> tới Ga Tàu & Sân bay (Sky & Train Station) gặp cô phi công Daisy nhé!"'
+        }]);
+        return;
+      }
+
+      openDialogueSequence([
+        {
+          avatar: '👵',
+          speaker: 'Grandma',
+          subtitle: 'Park Playground (West)',
+          badgeText: 'Park • Q2',
+          text: 'Hello, Ella! Help me count the kids in the park: "One child is playing. Look, three more come! Now there are four ____."',
+          viHint: '<strong>Dịch:</strong> "Chào Ella! Giúp bà đếm các bạn nhỏ trong công viên nhé: Một bạn nhỏ (one child) đang chơi. Nhìn kìa, ba bạn nữa tới! Bây giờ có bốn ____."<br><strong>Gợi ý ngữ pháp:</strong> Số nhiều của <strong>child</strong> là từ bất quy tắc, <strong>KHÔNG thêm "s"</strong> (1 child → 4 children)!',
+          choices: [
+            {
+              label: 'childs',
+              correct: false,
+              feedback: "'child' is an irregular noun—we do NOT add 's'! <em>('child' là danh từ bất quy tắc, ta KHÔNG thêm 's'!)</em>"
+            },
+            {
+              label: 'children',
+              correct: true,
+              feedback: "Yes! One child → four children! <em>(Đúng rồi! Số nhiều của 'child' là 'children'!)</em>"
+            },
+            {
+              label: 'childrens',
+              correct: false,
+              feedback: "'children' is already plural, so no 's' at the end! <em>('children' đã là số nhiều rồi, không thêm 's' ở cuối nhé!)</em>"
+            }
+          ]
+        },
+        {
+          avatar: '👵',
+          speaker: 'Grandma',
+          subtitle: 'Park Playground (West)',
+          badgeText: 'Park • Q3',
+          text: 'Good! Now look at the path: "One woman and two ____ are walking."',
+          viHint: '<strong>Dịch:</strong> "Giỏi lắm! Giờ nhìn ra lối đi nhé: Một người phụ nữ (one woman) và hai ____ đang đi bộ."<br><strong>Gợi ý ngữ pháp:</strong> Số nhiều của <strong>man</strong> (1 người đàn ông) đổi chữ "a" thành "e" → <strong>men</strong>!',
+          choices: [
+            {
+              label: 'men',
+              correct: true,
+              feedback: "Wonderful! One man → two men! <em>(Tuyệt vời! Số nhiều của 'man' là 'men'!)</em>"
+            },
+            {
+              label: 'mans',
+              correct: false,
+              feedback: "We don't add 's' to 'man'. Change 'a' to 'e'! <em>(Không thêm 's' vào 'man'. Hãy đổi chữ 'a' thành 'e' nhé!)</em>"
+            },
+            {
+              label: 'man',
+              correct: false,
+              feedback: "There are TWO (2), so we need the plural word! <em>(Có tới HAI người nên ta cần từ số nhiều nhé!)</em>"
+            }
+          ]
+        },
+        {
+          avatar: '🏅',
+          speaker: 'Grandma',
+          subtitle: 'Badge Unlocked!',
+          badgeText: 'Park Badge',
+          text: 'Thank you, Ella! Here is the <strong>🏅 Park Badge</strong>! Now go East to <strong>Sky & Train Station</strong>!',
+          viHint: '<strong>Chúc mừng!</strong> Cháu đã nhận được <strong>🏅 Huy hiệu Công viên (Park Badge)</strong>! Tiếp theo hãy đi sang phía <strong>Đông (East)</strong> tới <strong>Ga Tàu & Sân bay (Sky & Train Station)</strong>!'
+        }
+      ], () => {
+        state.questFlags.grandmaHelped = true;
+        unlockBadge('park');
+      });
+    }
+
+    // EAST: PILOT DAISY AT SKY & TRAIN STATION
+    function startEastDaisy() {
+      if (state.questFlags.daisyHelped) {
+        openDialogueSequence([{
+          avatar: '👩‍✈️',
+          speaker: 'Pilot Daisy',
+          subtitle: 'Sky & Train Station (East)',
+          text: 'Open the Phonics Chest next to me! Solve the cl, gl, sl words to get the Sky Badge!',
+          viHint: '<strong>Dịch:</strong> "Hãy mở Rương Ngữ âm (Phonics Chest) ngay bên cạnh cô! Giải 3 từ có âm <strong>cl, gl, sl</strong> để nhận Huy hiệu Bầu trời nhé!"'
+        }]);
+        return;
+      }
+
+      openDialogueSequence([
+        {
+          avatar: '👩‍✈️',
+          speaker: 'Pilot Daisy',
+          subtitle: 'Sky & Train Station (East)',
+          badgeText: 'Sky Station',
+          text: 'Hi, Ella! Look at my helicopter and the blue train! Mr. Silly locked the Sky Badge in that Phonics Chest. Can you open it?',
+          viHint: '<strong>Dịch:</strong> "Chào Ella! Nhìn chiếc trực thăng (helicopter) của cô và đoàn tàu màu xanh (blue train) kìa! Ông Mr. Silly đã khóa Huy hiệu Bầu trời trong Rương Ngữ âm đó. Cháu mở giúp cô nhé!"'
+        },
+        {
+          avatar: '👧',
+          speaker: 'Ella',
+          subtitle: 'Sky & Train Station (East)',
+          badgeText: 'Ready!',
+          text: 'Yes! I know cl, gl, and sl words! Let me check the chest!',
+          viHint: '<strong>Dịch:</strong> "Vâng ạ! Cháu biết các từ có âm <strong>cl, gl, và sl</strong>! Để cháu kiểm tra chiếc rương ạ!"'
+        }
+      ], () => {
+        state.questFlags.daisyHelped = true;
+        updateHUD();
+      });
+    }
+
+    // EAST: PHONICS CHEST (cl, gl, sl -> SKY BADGE)
+    function startEastChest() {
+      if (!state.questFlags.daisyHelped) {
+        openDialogueSequence([{
+          avatar: '🧰',
+          speaker: 'Phonics Chest',
+          subtitle: 'Sky Station (East)',
+          text: 'Talk to Pilot Daisy first!',
+          viHint: '<strong>Gợi ý:</strong> Hãy nói chuyện với cô phi công Daisy (Pilot Daisy) ngay bên cạnh trước nhé!'
+        }]);
+        return;
+      }
+
+      if (state.questFlags.chestOpened) {
+        openDialogueSequence([{
+          avatar: '🧰',
+          speaker: 'Phonics Chest',
+          subtitle: 'Unlocked',
+          text: 'You already have the Sky Badge! Go North to the Secret House Gate!',
+          viHint: '<strong>Dịch:</strong> "Cháu đã nhận Huy hiệu Bầu trời rồi! Hãy đi lên phía <strong>Bắc (North)</strong> tới Cổng Ngôi nhà Bí mật nhé!"'
+        }]);
+        return;
+      }
+
+      openDialogueSequence([
+        {
+          avatar: '🧰',
+          speaker: 'Phonics Lock 1 [cl / gl / sl]',
+          subtitle: 'Sky Word',
+          badgeText: 'Sky • Q1',
+          text: 'Lock 1: "Look up in the sky! It is white and fluffy. What is it?"',
+          viHint: '<strong>Dịch:</strong> "Nhìn lên bầu trời kìa! Nó màu trắng và xốp nhẹ. Đó là gì?"<br><strong>Gợi ý âm ghép (cl):</strong> <em>cloud</em> = đám mây; <em>gloves</em> = găng tay; <em>slide</em> = cầu trượt.',
+          choices: [
+            {
+              label: 'cloud (cl-)',
+              correct: true,
+              feedback: "Yes! c-l-o-u-d starts with 'cl'! <em>(Đúng rồi! 'cloud' là đám mây, bắt đầu bằng âm 'cl'!)</em>"
+            },
+            {
+              label: 'gloves (gl-)',
+              correct: false,
+              feedback: "Gloves are for your hands, not in the sky! <em>(Găng tay dùng để đeo tay, không ở trên trời!)</em>"
+            },
+            {
+              label: 'slide (sl-)',
+              correct: false,
+              feedback: "A slide is in the playground! <em>(Cầu trượt ở trong sân chơi cơ!)</em>"
+            }
+          ]
+        },
+        {
+          avatar: '🧰',
+          speaker: 'Phonics Lock 2 [cl / gl / sl]',
+          subtitle: 'Clothes Word',
+          badgeText: 'Sky • Q2',
+          text: 'Lock 2: "It is cold! Put these on your hands."',
+          viHint: '<strong>Dịch:</strong> "Trời lạnh quá! Hãy đeo thứ này vào đôi tay của bạn."<br><strong>Gợi ý âm ghép (gl):</strong> <em>gloves</em> = đôi găng tay; <em>clap</em> = vỗ tay; <em>sleep</em> = ngủ.',
+          choices: [
+            {
+              label: 'clap (cl-)',
+              correct: false,
+              feedback: "'clap' is an action with your hands, not something you wear! <em>('clap' là hành động vỗ tay, không phải đồ vật để đeo!)</em>"
+            },
+            {
+              label: 'gloves (gl-)',
+              correct: true,
+              feedback: "Great! g-l-o-v-e-s starts with 'gl'! <em>(Giỏi lắm! 'gloves' là găng tay, bắt đầu bằng âm 'gl'!)</em>"
+            },
+            {
+              label: 'sleep (sl-)',
+              correct: false,
+              feedback: "'sleep' is what you do in bed! <em>('sleep' là ngủ trên giường cơ!)</em>"
+            }
+          ]
+        },
+        {
+          avatar: '🧰',
+          speaker: 'Phonics Lock 3 [cl / gl / sl]',
+          subtitle: 'Safety Word',
+          badgeText: 'Sky • Q3',
+          text: 'Lock 3: "Be careful on the wet floor! Walk ____."',
+          viHint: '<strong>Dịch:</strong> "Cẩn thận trên sàn nhà ướt nhé! Hãy đi bộ ____."<br><strong>Gợi ý âm ghép (sl):</strong> <em>slowly</em> = một cách chậm rãi (trái nghĩa với chạy nhanh).',
+          choices: [
+            {
+              label: 'slowly (sl-)',
+              correct: true,
+              feedback: "Click! s-l-o-w-l-y starts with 'sl'! The chest is open! <em>(Đúng rồi! 'slowly' là chậm rãi, bắt đầu bằng âm 'sl'!)</em>"
+            },
+            {
+              label: 'clean (cl-)',
+              correct: false,
+              feedback: "'clean' means not dirty. On a wet floor, walk slowly! <em>('clean' nghĩa là sạch sẽ. Trên sàn ướt ta phải đi chậm rãi!)</em>"
+            },
+            {
+              label: 'glue (gl-)',
+              correct: false,
+              feedback: "'glue' is for sticking paper! <em>('glue' là hồ dán giấy mà!)</em>"
+            }
+          ]
+        },
+        {
+          avatar: '🏅',
+          speaker: 'Phonics Chest',
+          subtitle: 'Badge Unlocked!',
+          badgeText: 'Sky Badge',
+          text: 'You got the <strong>🏅 Sky Badge</strong>! You have all 3 badges! Go North to the <strong>Secret House Gate</strong>!',
+          viHint: '<strong>Chúc mừng!</strong> Cháu đã nhận được <strong>🏅 Huy hiệu Bầu trời (Sky Badge)</strong>! Cháu đã có đủ cả 3 huy hiệu rồi! Hãy đi lên phía <strong>Bắc (North)</strong> để mở cổng Ngôi nhà Bí mật nhé!'
+        }
+      ], () => {
+        state.questFlags.chestOpened = true;
+        unlockBadge('sky');
+      });
+    }
+
+    // NORTH GATE INTERACTION
+    function interactNorthGate() {
+      const count = getBadgeCount();
+      if (count < 3) {
+        openDialogueSequence([{
+          avatar: '🛡️',
+          speaker: 'Secret House Gate',
+          subtitle: `Badges: ${count} / 3`,
+          badgeText: 'Locked',
+          text: `The gate is locked! You have ${count} of 3 badges. Get the Road, Park, and Sky badges first!`,
+          viHint: `<strong>Cổng đang khóa!</strong> Cháu mới có ${count}/3 huy hiệu. Hãy thu thập đủ 3 huy hiệu <strong>Road (Nam)</strong>, <strong>Park (Tây)</strong>, và <strong>Sky (Đông)</strong> trước nhé!`
+        }]);
+        return;
+      }
+
+      if (!state.questFlags.gateOpened) {
+        openDialogueSequence([{
+          avatar: '🛡️',
+          speaker: 'Secret House Gate',
+          subtitle: '3 / 3 Badges Ready!',
+          badgeText: 'Open!',
+          text: 'Beep-beep! You have all 3 badges! The Secret House Gate is open! Go inside and stop Mr. Silly!',
+          viHint: '<strong>Bíp-bíp!</strong> Cháu đã có đủ cả 3 huy hiệu! Cổng Ngôi nhà Bí mật đã mở! Hãy bước vào trong và ngăn chặn ông Mr. Silly nhé!'
+        }], () => {
+          state.questFlags.gateOpened = true;
+          sfx.badgeFanfare();
+          updateHUD();
+        });
+      }
+    }
+
+    // NORTH: BOSS BATTLE WITH MR. SILLY (3 ROUNDS)
+    function startBossMrSilly() {
+      if (state.questFlags.bossDefeated) return;
+
+      openDialogueSequence([
+        {
+          avatar: '🦹‍♂️',
+          speaker: 'Mr. Silly',
+          subtitle: 'Secret House (North)',
+          badgeText: 'Boss Battle!',
+          text: 'Ha-ha! You found me, Ella! Fix my 3 silly rules if you want to free Safety Sam!',
+          viHint: '<strong>Dịch:</strong> "Ha-ha! Cháu tìm thấy ta rồi à, Ella! Hãy sửa đúng 3 quy tắc ngớ ngẩn của ta nếu cháu muốn giải cứu chú Safety Sam!"'
+        },
+        {
+          avatar: '🦹‍♂️',
+          speaker: 'Mr. Silly • Round 1',
+          subtitle: 'Fix the Silly Rule!',
+          badgeText: 'Round 1 / 3',
+          text: 'Round 1: I wrote this sign: <em>"Don\'t to run on the pavement!"</em> Fix my silly sentence!',
+          viHint: '<strong>Dịch:</strong> "Ta viết tấm biển này: <em>\'Don\'t to run on the pavement!\'</em> (Đừng chạy trên vỉa hè!). Hãy sửa lại cho đúng ngữ pháp!"<br><strong>Gợi ý:</strong> Sau <strong>Don\'t</strong> dùng thẳng động từ nguyên mẫu (<strong>Don\'t run</strong>), bỏ chữ "to" thừa đi nhé!',
+          choices: [
+            {
+              label: "Don't run on the pavement!",
+              correct: true,
+              feedback: "Boom! We say 'Don't run', never 'Don't to run'! <em>(Chính xác! Ta nói 'Don't run', không có 'to'!)</em>"
+            },
+            {
+              label: "Don't running on the pavement!",
+              correct: false,
+              feedback: "After 'Don't', use the base verb 'run' (no '-ing'). <em>(Sau 'Don't' ta dùng động từ nguyên mẫu 'run', không thêm '-ing'!)</em>"
+            },
+            {
+              label: "Run fast on the pavement!",
+              correct: false,
+              feedback: "That's not safe! Keep the 'Don't' rule, just fix the grammar! <em>(Chạy nhanh trên vỉa hè không an toàn đâu! Hãy giữ nghĩa 'Đừng chạy' và sửa lỗi ngữ pháp nhé!)</em>"
+            }
+          ]
+        },
+        {
+          avatar: '🦹‍♂️',
+          speaker: 'Mr. Silly • Round 2',
+          subtitle: 'Fix the Silly Rule!',
+          badgeText: 'Round 2 / 3',
+          text: 'Round 2: Look out the window! <em>"Five childs are on the bus!"</em> Fix my silly word!',
+          viHint: '<strong>Dịch:</strong> "Nhìn ra ngoài cửa sổ kìa! <em>\'Five childs are on the bus!\'</em> (Năm bạn nhỏ đang ở trên xe buýt!). Hãy sửa từ bị sai!"<br><strong>Gợi ý:</strong> Số nhiều của <strong>child</strong> là <strong>children</strong>!',
+          choices: [
+            {
+              label: "Five childrens are on the bus!",
+              correct: false,
+              feedback: "No 's' after 'children'! <em>(Không thêm 's' sau 'children' nhé!)</em>"
+            },
+            {
+              label: "Five children are on the bus!",
+              correct: true,
+              feedback: "Direct hit! 'Five children' is right! <em>(Chuẩn xác! 'Five children' mới là từ đúng!)</em>"
+            },
+            {
+              label: "Five child are on the bus!",
+              correct: false,
+              feedback: "There are five (5), so we need the plural word 'children'! <em>(Có tới 5 bạn nên phải dùng từ số nhiều 'children' nhé!)</em>"
+            }
+          ]
+        },
+        {
+          avatar: '🦹‍♂️',
+          speaker: 'Mr. Silly • Round 3',
+          subtitle: 'Fix the Silly Rule!',
+          badgeText: 'Round 3 / 3',
+          text: 'Round 3: <em>"There is a red flag at the beach. Let\'s swim!"</em> What is the safe rule?',
+          viHint: '<strong>Dịch:</strong> "Có một lá cờ đỏ (red flag) ở bãi biển. Chúng ta cùng bơi nào!" Quy tắc an toàn đúng là gì?<br><strong>Gợi ý:</strong> Cờ đỏ ở bãi biển báo hiệu nguy hiểm, không được bơi (<strong>Stop! Don\'t swim!</strong>).',
+          choices: [
+            {
+              label: "Stop! Don't swim!",
+              correct: true,
+              feedback: "Yes! A red flag at the beach means danger—don't swim! <em>(Đúng rồi! Cờ đỏ ở bãi biển báo nguy hiểm, tuyệt đối không được bơi!)</em>"
+            },
+            {
+              label: "Swim in the deep water!",
+              correct: false,
+              feedback: "Never swim when there is a red flag! <em>(Không bao giờ được bơi khi có cờ đỏ báo nguy hiểm!)</em>"
+            },
+            {
+              label: "Don't to swim!",
+              correct: false,
+              feedback: "Check grammar: say 'Don't swim!' without 'to'. <em>(Kiểm tra ngữ pháp: nói 'Don't swim!' không có 'to' nhé!)</em>"
+            }
+          ]
+        },
+        {
+          avatar: '🦹‍♂️',
+          speaker: 'Mr. Silly',
+          subtitle: 'Defeated!',
+          badgeText: 'Oh no!',
+          text: 'Oh no! You fixed all my silly rules! I am leaving Star Town!',
+          viHint: '<strong>Dịch:</strong> "Ôi không! Cháu đã sửa hết các quy tắc ngớ ngẩn của ta rồi! Ta rời khỏi Thị trấn Ngôi Sao đây!"'
+        },
+        {
+          avatar: '🦸‍♂️',
+          speaker: 'Safety Sam',
+          subtitle: 'Rescued Hero!',
+          badgeText: 'Victory!',
+          text: 'Thank you, Ella! You saved me and kept Star Town safe! You are a true Safety Star!',
+          viHint: '<strong>Dịch:</strong> "Cảm ơn cháu, Ella! Cháu đã giải cứu chú và giữ an toàn cho cả Thị trấn Ngôi Sao! Cháu thật sự là một Ngôi sao An toàn!"'
+        }
+      ], () => {
+        state.questFlags.bossDefeated = true;
+        addScore(300);
+        sfx.victoryFanfare();
+        spawnConfetti();
+        showVictoryScreen();
+      });
+    }
+
+    // ----------------------------------------------------------------------------
+    // 5. HELPER FUNCTIONS (SCORE, BADGES, HUD, VICTORY)
+    // ----------------------------------------------------------------------------
+    function addScore(pts) {
+      state.score += pts;
+      document.getElementById('hud-score').textContent = state.score;
+    }
+
+    function getBadgeCount() {
+      return (state.badges.road ? 1 : 0) + (state.badges.park ? 1 : 0) + (state.badges.sky ? 1 : 0);
+    }
+
+    function unlockBadge(key) {
+      if (!state.badges[key]) {
+        state.badges[key] = true;
+        addScore(200);
+        sfx.badgeFanfare();
+      }
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-score').textContent = state.score;
+
+      const b1 = document.getElementById('badge-1');
+      const b2 = document.getElementById('badge-2');
+      const b3 = document.getElementById('badge-3');
+
+      if (state.badges.road) {
+        b1.className = 'text-xs px-2 py-0.5 rounded bg-amber-500/30 border border-amber-300 text-amber-200 font-bold badge-glow';
+      }
+      if (state.badges.park) {
+        b2.className = 'text-xs px-2 py-0.5 rounded bg-emerald-500/30 border border-emerald-300 text-emerald-200 font-bold badge-glow';
+      }
+      if (state.badges.sky) {
+        b3.className = 'text-xs px-2 py-0.5 rounded bg-sky-500/30 border border-sky-300 text-sky-200 font-bold badge-glow';
+      }
+
+      const questEl = document.getElementById('hud-quest');
+      if (state.questFlags.bossDefeated) {
+        questEl.textContent = 'You won! Safety Sam is safe! (Chiến thắng!)';
+      } else if (getBadgeCount() === 3 && !state.questFlags.gateOpened) {
+        questEl.textContent = 'Go North and open the Secret House Gate!';
+      } else if (state.questFlags.gateOpened) {
+        questEl.textContent = 'Go inside and stop Mr. Silly!';
+      } else if (!state.questFlags.annaMet) {
+        questEl.textContent = 'Talk to Officer Anna in Town Square (Center)!';
+      } else if (!state.badges.road) {
+        questEl.textContent = !state.questFlags.charlieHelped
+          ? 'South (Crosswalk Road): Help Charlie cross safely!'
+          : 'South (Bus Stop): Talk to Driver Bob by the school bus!';
+      } else if (!state.badges.park) {
+        questEl.textContent = !state.questFlags.lukeHelped
+          ? 'West (Star Park): Talk to Luke on his bike!'
+          : 'West (Star Park): Help Grandma near the playground!';
+      } else if (!state.badges.sky) {
+        questEl.textContent = !state.questFlags.daisyHelped
+          ? 'East (Sky Station): Talk to Pilot Daisy!'
+          : 'East (Sky Station): Open the Phonics Chest (cl, gl, sl)!';
+      }
+    }
+
+    function showVictoryScreen() {
+      const acc = state.totalAttempts > 0
+        ? Math.round((state.correctAttempts / state.totalAttempts) * 100)
+        : 100;
+      document.getElementById('vic-score').textContent = state.score;
+      document.getElementById('vic-accuracy').textContent = `${acc}%`;
+      document.getElementById('victory-screen').classList.remove('hidden');
+    }
+
+    // ----------------------------------------------------------------------------
+    // 6. INPUT HANDLING (KEYBOARD & MOBILE TOUCH)
+    // ----------------------------------------------------------------------------
+    const keys = { up: false, down: false, left: false, right: false };
+
+    window.addEventListener('keydown', (e) => {
+      if (!state.started) return;
+
+      if (state.dialogueOpen) {
+        if (['1', '2', '3', '4'].includes(e.key)) {
+          const idx = parseInt(e.key, 10) - 1;
+          const btns = dlgChoices.querySelectorAll('button');
+          if (btns[idx] && !btns[idx].disabled) {
+            btns[idx].click();
+          }
+        } else if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          if (isTyping) {
+            finishTypewriterNow();
+          } else if (!dlgNextBtn.classList.contains('hidden')) {
+            dlgNextBtn.click();
+          }
+        }
+        return;
+      }
+
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = true;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = true;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        tryInteract();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = false;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    });
+
+    // Touch D-Pad listeners
+    document.querySelectorAll('.dpad-btn').forEach(btn => {
+      const dir = btn.dataset.dir;
+      const startMove = (e) => { e.preventDefault(); keys[dir] = true; };
+      const endMove = (e) => { e.preventDefault(); keys[dir] = false; };
+      btn.addEventListener('touchstart', startMove, { passive: false });
+      btn.addEventListener('touchend', endMove, { passive: false });
+      btn.addEventListener('mousedown', startMove);
+      btn.addEventListener('mouseup', endMove);
+      btn.addEventListener('mouseleave', endMove);
+    });
+
+    document.getElementById('btn-mobile-act').addEventListener('click', () => {
+      if (state.started && !state.dialogueOpen) tryInteract();
+    });
+
+    // UI Buttons
+    document.getElementById('btn-start-game').addEventListener('click', () => {
+      sfx.init();
+      sfx.correct();
+      document.getElementById('title-screen').classList.add('hidden');
+      state.started = true;
+      talkOfficerAnna();
+    });
+
+    document.getElementById('btn-auto-hint').addEventListener('click', () => {
+      sfx.blip();
+      state.autoShowViHint = !state.autoShowViHint;
+      const lbl = document.getElementById('auto-hint-label');
+      const btn = document.getElementById('btn-auto-hint');
+      if (state.autoShowViHint) {
+        lbl.textContent = 'Gợi ý TV: BẬT';
+        btn.classList.remove('bg-slate-700', 'border-slate-900');
+        btn.classList.add('bg-amber-600', 'border-amber-800');
+      } else {
+        lbl.textContent = 'Gợi ý TV: TẮT';
+        btn.classList.remove('bg-amber-600', 'border-amber-800');
+        btn.classList.add('bg-slate-700', 'border-slate-900');
+      }
+      if (state.dialogueOpen) {
+        updateHintBoxVisibility(currentSequence[currentStepIndex]);
+      }
+    });
+
+    document.getElementById('btn-play-again').addEventListener('click', () => {
+      location.reload();
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      sfx.enabled = !sfx.enabled;
+      e.currentTarget.textContent = sfx.enabled ? '🔊' : '🔇';
+    });
+
+    document.getElementById('btn-guide').addEventListener('click', () => {
+      document.getElementById('guide-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-close-guide').addEventListener('click', () => {
+      document.getElementById('guide-modal').classList.add('hidden');
+    });
+
+    // ----------------------------------------------------------------------------
+    // 7. PHYSICS, COLLISIONS & INTERACTION DETECTION
+    // ----------------------------------------------------------------------------
+    function rectsOverlap(a, b) {
+      return (
+        a.x < b.x + b.w &&
+        a.x + a.w > b.x &&
+        a.y < b.y + b.h &&
+        a.y + a.h > b.y
+      );
+    }
+
+    function checkCollision(nx, ny) {
+      const pBox = { x: nx - player.w / 2, y: ny - player.h / 2, w: player.w, h: player.h };
+      for (const obs of obstacles) {
+        if (rectsOverlap(pBox, obs)) return true;
+      }
+      if (!state.questFlags.gateOpened && rectsOverlap(pBox, northGateObstacle)) {
+        return true;
+      }
+      return false;
+    }
+
+    function getNearestInteractable() {
+      let closest = null;
+      let minDist = 74;
+      for (const item of interactables) {
+        const dx = player.x - item.x;
+        const dy = player.y - item.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < minDist) {
+          minDist = dist;
+          closest = item;
+        }
+      }
+      return closest;
+    }
+
+    function tryInteract() {
+      const target = getNearestInteractable();
+      if (target && target.trigger) {
+        target.trigger();
+      }
+    }
+
+    function updateZoneLabel() {
+      const label = document.getElementById('zone-label');
+      if (player.y < 320) {
+        label.textContent = 'North • Secret House';
+      } else if (player.x < 560 && player.y < 730) {
+        label.textContent = 'West • Star Park';
+      } else if (player.x > 1060 && player.y < 730) {
+        label.textContent = 'East • Sky & Train Station';
+      } else if (player.y >= 730) {
+        label.textContent = 'South • Crosswalk Road';
+      } else {
+        label.textContent = 'Center • Town Square';
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 8. MAIN UPDATE LOOP
+    // ----------------------------------------------------------------------------
+    function update(dt) {
+      // Traffic Light Cycle
+      state.trafficLight.timer += dt;
+      if (state.trafficLight.state === 'RED_PED' && state.trafficLight.timer > 6.0) {
+        state.trafficLight.state = 'GREEN_PED';
+        state.trafficLight.timer = 0;
+      } else if (state.trafficLight.state === 'GREEN_PED' && state.trafficLight.timer > 4.5) {
+        state.trafficLight.state = 'RED_PED';
+        state.trafficLight.timer = 0;
+      }
+
+      // Move Vehicles
+      const crosswalkX = 760;
+      vehicles.forEach(v => {
+        let currentSpeed = v.speed;
+        if (state.trafficLight.state === 'GREEN_PED') {
+          if (v.dir === 1 && v.x + v.w > crosswalkX - 90 && v.x < crosswalkX - 10) {
+            currentSpeed = 0;
+          } else if (v.dir === -1 && v.x < crosswalkX + 170 && v.x > crosswalkX + 90) {
+            currentSpeed = 0;
+          }
+        }
+        v.x += v.dir * currentSpeed * dt;
+        if (v.dir === 1 && v.x > WORLD_W + 60) v.x = -110;
+        if (v.dir === -1 && v.x < -120) v.x = WORLD_W + 60;
+      });
+
+      // Confetti animation
+      confettiParticles.forEach(p => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vRot * dt;
+        if (p.y > canvas.height + 20) p.y = -15;
+      });
+
+      // Hide road toast after timer
+      if (state.roadToastTimer > 0) {
+        state.roadToastTimer -= dt;
+        if (state.roadToastTimer <= 0) {
+          document.getElementById('road-toast').classList.add('hidden');
+        }
+      }
+
+      if (!state.started || state.dialogueOpen) return;
+
+      // Player Movement
+      let vx = 0;
+      let vy = 0;
+      if (keys.up) { vy -= 1; player.dir = 'up'; }
+      if (keys.down) { vy += 1; player.dir = 'down'; }
+      if (keys.left) { vx -= 1; player.dir = 'left'; }
+      if (keys.right) { vx += 1; player.dir = 'right'; }
+
+      if (vx !== 0 || vy !== 0) {
+        const len = Math.hypot(vx, vy);
+        vx = (vx / len) * player.speed * dt;
+        vy = (vy / len) * player.speed * dt;
+
+        if (!checkCollision(player.x + vx, player.y)) player.x += vx;
+        if (!checkCollision(player.x, player.y + vy)) player.y += vy;
+
+        player.stepTimer += dt;
+        if (player.stepTimer > 0.16) {
+          player.walkFrame = (player.walkFrame + 1) % 4;
+          player.stepTimer = 0;
+          sfx.step();
+        }
+      } else {
+        player.walkFrame = 0;
+      }
+
+      // Road Safety Check
+      if (player.y > 762 && player.y < 868) {
+        const onZebra = player.x >= 755 && player.x <= 845;
+        if (!onZebra || state.trafficLight.state === 'RED_PED') {
+          player.y = player.y < 815 ? 742 : 890;
+          sfx.wrong();
+          state.roadToastTimer = 3.2;
+          document.getElementById('road-toast').classList.remove('hidden');
+        }
+      }
+
+      updateZoneLabel();
+
+      // Update Interaction Prompt
+      const near = getNearestInteractable();
+      const promptEl = document.getElementById('interact-prompt');
+      if (near) {
+        promptEl.textContent = `SPACE / [TALK] • ${near.name}`;
+        promptEl.classList.remove('hidden');
+      } else {
+        promptEl.classList.add('hidden');
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 9. CANVAS RENDERER (TOP-DOWN PIXEL-ART TOWN, VEHICLES, ELLA WITH RED BOW)
+    // ----------------------------------------------------------------------------
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const parent = canvas.parentElement;
+      canvas.width = parent.clientWidth;
+      canvas.height = parent.clientHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function drawTree(x, y) {
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath();
+      ctx.ellipse(x + 22, y + 42, 20, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(x + 16, y + 26, 12, 16);
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath();
+      ctx.arc(x + 22, y + 20, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(x + 18, y + 15, 15, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawVehicle(v) {
+      ctx.save();
+      ctx.translate(v.x, v.y);
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.fillRect(4, v.h - 4, v.w - 4, 8);
+
+      if (v.type === 'lorry') {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(v.dir === 1 ? 0 : 24, 2, 60, v.h - 6);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.strokeRect(v.dir === 1 ? 0 : 24, 2, 60, v.h - 6);
+        ctx.fillStyle = v.color;
+        ctx.fillRect(v.dir === 1 ? 60 : 0, 6, 26, v.h - 10);
+        ctx.fillStyle = '#bae6fd';
+        ctx.fillRect(v.dir === 1 ? 74 : 4, 9, 9, 14);
+      } else if (v.type === 'bus') {
+        ctx.fillStyle = v.color;
+        ctx.fillRect(0, 0, v.w, v.h - 4);
+        ctx.fillStyle = '#e0f2fe';
+        for (let wx = 10; wx < v.w - 18; wx += 18) {
+          ctx.fillRect(wx, 6, 12, 12);
+        }
+      } else if (v.type === 'car') {
+        ctx.fillStyle = v.color;
+        ctx.fillRect(0, 8, v.w, v.h - 12);
+        ctx.fillRect(10, 0, v.w - 20, 14);
+        ctx.fillStyle = '#bae6fd';
+        ctx.fillRect(14, 3, v.w - 28, 9);
+      } else if (v.type === 'motorbike') {
+        ctx.fillStyle = v.color;
+        ctx.fillRect(6, 8, 30, 10);
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(21, 7, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(14, v.h - 3, 6, 0, Math.PI * 2);
+      ctx.arc(v.w - 14, v.h - 3, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawElla(x, y, dir, frame) {
+      const bob = (frame === 1 || frame === 3) ? -2 : 0;
+      ctx.save();
+      ctx.translate(x, y + bob);
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, 15 - bob, 12, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Yellow Backpack
+      if (dir !== 'down') {
+        ctx.fillStyle = '#facc15';
+        const bx = dir === 'left' ? 4 : dir === 'right' ? -12 : -8;
+        ctx.fillRect(bx, -4, 16, 14);
+      }
+
+      // Legs
+      const leftLegY = frame === 1 ? 8 : 10;
+      const rightLegY = frame === 3 ? 8 : 10;
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillRect(-7, leftLegY, 5, 7);
+      ctx.fillRect(2, rightLegY, 5, 7);
+
+      // Pink Jacket
+      ctx.fillStyle = '#ec4899';
+      ctx.fillRect(-9, -4, 18, 15);
+      ctx.fillStyle = '#fbcfe8';
+      ctx.fillRect(-1, -4, 2, 15);
+
+      // Head
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(0, -12, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Brown Hair
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath();
+      ctx.arc(0, -14, 10.5, Math.PI, 0);
+      ctx.fill();
+      ctx.fillRect(-11, -14, 4, 11);
+      ctx.fillRect(7, -14, 4, 11);
+
+      // Cute Red Bow on top of head!
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(0, -23);
+      ctx.lineTo(-7, -27);
+      ctx.lineTo(-7, -19);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, -23);
+      ctx.lineTo(7, -27);
+      ctx.lineTo(7, -19);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fca5a5';
+      ctx.beginPath();
+      ctx.arc(0, -23, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes
+      if (dir !== 'up') {
+        ctx.fillStyle = '#0f172a';
+        const ex = dir === 'left' ? -4 : dir === 'right' ? 2 : 0;
+        ctx.fillRect(-4 + ex, -12, 2.5, 3);
+        ctx.fillRect(2 + ex, -12, 2.5, 3);
+      }
+
+      ctx.restore();
+    }
+
+    function drawNPC(npc, time) {
+      ctx.save();
+      ctx.translate(npc.x, npc.y);
+
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.beginPath();
+      ctx.ellipse(0, 15, 13, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (npc.id === 'phonics_chest') {
+        ctx.fillStyle = state.questFlags.chestOpened ? '#64748b' : '#b45309';
+        ctx.fillRect(-20, -12, 40, 26);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(-20, -12, 40, 26);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-5, -3, 10, 8);
+      } else if (npc.id === 'north_gate') {
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(-14, -12, 28, 24);
+        ctx.fillStyle = getBadgeCount() === 3 ? '#22c55e' : '#ef4444';
+        ctx.fillRect(-8, -6, 16, 10);
+      } else if (npc.id === 'mr_silly') {
+        // Mr. Silly
+        ctx.fillStyle = '#7e22ce';
+        ctx.fillRect(-24, -4, 18, 16);
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(-15, -12, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#581c87';
+        ctx.fillRect(-23, -15, 16, 5);
+
+        // Safety Sam
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(10, -4, 18, 16);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(8, -2, 22, 12);
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(19, -12, 9, 0, Math.PI * 2);
+        ctx.fill();
+        if (!state.questFlags.bossDefeated) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(4, -24, 30, 40);
+        }
+      } else {
+        const outfitColors = {
+          officer_anna: '#1e40af',
+          charlie: '#f97316',
+          bob: '#1d4ed8',
+          luke: '#10b981',
+          grandma: '#a855f7',
+          daisy: '#0ea5e9'
+        };
+        ctx.fillStyle = outfitColors[npc.id] || '#64748b';
+        ctx.fillRect(-9, -4, 18, 16);
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(0, -12, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(-4, -12, 2.5, 2.5);
+        ctx.fillRect(2, -12, 2.5, 2.5);
+
+        if (npc.id === 'officer_anna') {
+          ctx.fillStyle = '#1e3a8a';
+          ctx.fillRect(-10, -22, 20, 5);
+        }
+      }
+
+      // Floating Quest Marker (!)
+      if (npc.hasQuest && npc.hasQuest()) {
+        const floatY = Math.sin(time * 5) * 4 - 36;
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(0, floatY, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 15px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('!', 0, floatY + 1);
+      }
+
+      // Name Tag
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.font = 'bold 11px Nunito, sans-serif';
+      const textW = ctx.measureText(npc.name).width + 10;
+      ctx.fillRect(-textW / 2, 18, textW, 16);
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(npc.name, 0, 26);
+
+      ctx.restore();
+    }
+
+    function render(timeSec) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const camX = Math.max(0, Math.min(WORLD_W - canvas.width, player.x - canvas.width / 2));
+      const camY = Math.max(0, Math.min(WORLD_H - canvas.height, player.y - canvas.height / 2));
+
+      ctx.save();
+      ctx.translate(-camX, -camY);
+
+      // 1. GRASS & TOWN SQUARE
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      ctx.fillStyle = '#22c55e';
+      for (let gx = 40; gx < WORLD_W; gx += 80) {
+        for (let gy = 40; gy < WORLD_H; gy += 80) {
+          ctx.fillRect(gx, gy, 10, 6);
+        }
+      }
+
+      // Town Square & Connecting Paths
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(540, 240, 520, 860);
+      ctx.fillRect(280, 520, 1040, 90);
+
+      // Center Town Square Emblem
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.arc(800, 595, 76, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // 2. WEST: STAR PARK (Pond, Bike Path, Bench)
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.roundRect(140, 420, 190, 120, 28);
+      ctx.fill();
+      ctx.strokeStyle = '#bae6fd';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fb923c';
+      ctx.lineWidth = 26;
+      ctx.beginPath();
+      ctx.roundRect(100, 310, 390, 310, 40);
+      ctx.stroke();
+
+      // Park Bench
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(390, 465, 66, 24);
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(394, 469, 58, 8);
+
+      // 3. EAST: SKY & TRAIN STATION
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(1120, 620, 450, 34);
+      ctx.fillStyle = '#94a3b8';
+      for (let tx = 1130; tx < 1560; tx += 22) {
+        ctx.fillRect(tx, 616, 8, 42);
+      }
+      // Blue Train
+      ctx.fillStyle = '#2563eb';
+      ctx.fillRect(1280, 612, 190, 42);
+      ctx.fillStyle = '#93c5fd';
+      for (let wx = 1295; wx < 1450; wx += 28) {
+        ctx.fillRect(wx, 620, 18, 14);
+      }
+
+      // Helipad & Helicopter
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.arc(1180, 440, 56, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 34px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('H', 1180, 442);
+
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.ellipse(1180, 440, 26, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(1140, 436, 24, 8);
+
+      ctx.save();
+      ctx.translate(1180, 440);
+      ctx.rotate(timeSec * 3);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
+      ctx.fillRect(-44, -2, 88, 4);
+      ctx.fillRect(-2, -44, 4, 88);
+      ctx.restore();
+
+      // Station Building
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(1240, 340, 240, 130);
+      ctx.fillStyle = '#0ea5e9';
+      ctx.fillRect(1240, 340, 240, 28);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 15px Fredoka, sans-serif';
+      ctx.fillText('SKY & TRAIN STATION', 1360, 355);
+
+      // 4. SOUTH: CROSSWALK ROAD
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(30, 735, WORLD_W - 60, 25);
+      ctx.fillRect(30, 870, WORLD_W - 60, 25);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(30, 760, WORLD_W - 60, 110);
+
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([24, 20]);
+      ctx.beginPath();
+      ctx.moveTo(40, 815);
+      ctx.lineTo(WORLD_W - 40, 815);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Zebra Crossing
+      ctx.fillStyle = '#ffffff';
+      for (let zy = 766; zy <= 854; zy += 16) {
+        ctx.fillRect(755, zy, 90, 9);
+      }
+
+      // Traffic Light
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(722, 685, 22, 52);
+      ctx.fillStyle = state.trafficLight.state === 'RED_PED' ? '#ef4444' : '#450a0a';
+      ctx.beginPath();
+      ctx.arc(733, 698, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = state.trafficLight.state === 'GREEN_PED' ? '#22c55e' : '#052e16';
+      ctx.beginPath();
+      ctx.arc(733, 720, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Parked Yellow School Bus
+      drawVehicle({ type: 'bus', x: 1030, y: 905, w: 104, h: 42, dir: 1, color: '#eab308' });
+
+      // 5. NORTH: SECRET HOUSE
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(520, 70, 560, 160);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(520, 70, 560, 160);
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = 'bold 22px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🛡️ SECRET HOUSE 🛡️', 800, 102);
+
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(520, 230, 220, 24);
+      ctx.fillRect(860, 230, 220, 24);
+
+      if (!state.questFlags.gateOpened) {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.65)';
+        ctx.fillRect(740, 230, 120, 24);
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(740, 230, 120, 24);
+      }
+
+      // 6. TREES, VEHICLES, NPCS & ELLA
+      obstacles.forEach(obs => {
+        if (!obs.label) drawTree(obs.x, obs.y);
+      });
+
+      vehicles.forEach(drawVehicle);
+      interactables.forEach(npc => drawNPC(npc, timeSec));
+      drawElla(player.x, player.y, player.dir, player.walkFrame);
+
+      ctx.restore();
+
+      // 7. CELEBRATORY CONFETTI OVERLAY (Screen Space)
+      confettiParticles.forEach(p => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      });
+    }
+
+    // ----------------------------------------------------------------------------
+    // 10. ANIMATION LOOP START
+    // ----------------------------------------------------------------------------
+    let lastTimestamp = 0;
+    function gameLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = timestamp;
+
+      update(dt);
+      render(timestamp / 1000);
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = () => {
+      updateHUD();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
